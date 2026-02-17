@@ -1,0 +1,78 @@
+1. Load-Use Hazard Testi (Stall mekanizması)
+# Load-Use Hazard - Stall olmalı
+addi R1, R0, 10     # R1 = 10 (base address)
+lw R2, 0(R1)        # R2 = Mem[10] (Load)
+add R3, R2, R0      # R3 = R2 + R0 (Load-Use Hazard - Stall!)
+sw R3, 20(R0)       # Mem[20] = R3
+
+
+2. Forwarding Testi (Data Hazard çözümü)
+# Forwarding Testi - Stall olmamalı
+addi R1, R0, 5      # R1 = 5
+addi R2, R0, 3      # R2 = 3
+add R3, R1, R2      # R3 = 8 (Forwarding: EX->EX)
+add R4, R3, R1      # R4 = 13 (Forwarding: MEM->EX)
+sw R4, 10(R0)       # Mem[10] = 13
+
+
+3. Branch/Döngü Testi
+addi R1, R0, 0      # R1 = 0 (counter, 0'dan başla)
+addi R2, R0, 0      # R2 = 0 (sum)
+addi R3, R0, 5      # R3 = 5 (limit - önemli!)
+Loop:
+addi R1, R1, 1      # R1 = R1 + 1 (counter artır)
+add R2, R2, R1      # R2 = R2 + R1 (toplama)
+bne R1, R3, Loop    # if R1 != R3 goto Loop (R1 5 olana kadar döngü)
+sw R2, 10(R0)       # Mem[10] = 15 (1+2+3+4+5)
+
+
+4. Bitwise İşlemler
+# AND ve OR işlemleri
+addi R1, R0, 10     # R1 = 10 (binary: 1010)
+addi R2, R0, 12     # R2 = 12 (binary: 1100)
+and R3, R1, R2      # R3 = 8 (1010 AND 1100 = 1000)
+or R4, R1, R2       # R4 = 14 (1010 OR 1100 = 1110)
+sw R3, 10(R0)       # Mem[10] = 8
+sw R4, 12(R0)       # Mem[12] = 14
+
+
+5. Shift İşlemleri
+# Left ve Right Shift
+addi R1, R0, 4      # R1 = 4
+sll R2, R1, 2       # R2 = R1 << 2 = 16
+srl R3, R2, 1       # R3 = R2 >> 1 = 8
+sw R2, 10(R0)       # Mem[10] = 16
+sw R3, 12(R0)       # Mem[12] = 8
+
+
+6. Karşılaştırma (slt)
+# Set Less Than testi
+addi R1, R0, 5      # R1 = 5
+addi R2, R0, 3      # R2 = 3
+slt R3, R1, R2      # R3 = (R1 < R2) ? 1 : 0 = 0
+slt R4, R2, R1      # R4 = (R2 < R1) ? 1 : 0 = 1
+sw R3, 10(R0)       # Mem[10] = 0
+sw R4, 12(R0)       # Mem[12] = 1
+
+
+7. Jump ve Subroutine
+# jal ve jr ile fonksiyon çağrısı
+addi R1, R0, 10     # R1 = 10
+jal Func            # Jump to Func, R7 = return address
+sw R1, 20(R0)       # Mem[20] = 15 (after return)
+j End
+Func:
+addi R1, R1, 5      # R1 = 15
+jr R7               # Return
+End:
+
+
+8. Karmaşık Bellek İşlemleri
+# Bellek üzerinden veri aktarımı
+addi R1, R0, 5      # R1 = 5
+sw R1, 10(R0)       # Mem[10] = 5
+lw R2, 10(R0)       # R2 = Mem[10] = 5
+addi R2, R2, 3      # R2 = 8
+sw R2, 12(R0)       # Mem[12] = 8
+lw R3, 12(R0)       # R3 = Mem[12] = 8
+
